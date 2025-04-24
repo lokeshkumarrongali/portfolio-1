@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Number Plate Detection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md text-center">
+    <h1 class="text-2xl font-bold mb-4">Number Plate Detection</h1>
+
+    <input type="file" id="imageInput" accept="image/*" class="mb-4" />
+    <button onclick="uploadImage()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+      Detect Number Plate
+    </button>
+
+    <div id="loading" class="mt-4 text-gray-600 hidden">Detecting...</div>
+    <div id="resultText" class="mt-4 text-green-600 text-lg font-semibold"></div>
+
+    <img id="resultImage" class="mt-4 w-full rounded shadow-md hidden" alt="Detected Plate Image" />
+  </div>
+
+  <script>
+    async function uploadImage() {
+      const input = document.getElementById('imageInput');
+      const file = input.files[0];
+
+      if (!file) {
+        alert('Please select an image first.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('resultText').textContent = '';
+      document.getElementById('resultImage').classList.add('hidden');
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.text) {
+          document.getElementById('resultText').textContent = 'Detected Number Plate: ' + data.text;
+        }
+
+        if (data.image_url) {
+          const img = document.getElementById('resultImage');
+          img.src = data.image_url;
+          img.classList.remove('hidden');
+        }
+
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Something went wrong during detection.');
+      }
+
+      document.getElementById('loading').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>
